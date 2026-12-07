@@ -37,7 +37,7 @@
 
 Registry に公開すると、Manager から Node Pack 名 `preview-enhancer` でインストールできます。GitHub Release と Registry はそれぞれ独立した公開操作です。
 
-初回は Registry にログインして Publisher を作成し、プロフィールの `@` に続く ID が `pyproject.toml` の `PublisherId` と一致することを確認します。予定 ID は `umisetokikaze` です。ID は登録後に変更できません。該当 Publisher の管理画面で Registry 用の publishing API key を作成します。[Publisher とキーの作成](https://docs.comfy.org/registry/publishing) · [メタデータ仕様](https://docs.comfy.org/registry/specifications)
+登録済みの Publisher ID は `umisetokikaze` です。`pyproject.toml` の `PublisherId` にも同じ ID を設定しています。Registry に公開する際は、この Publisher の管理画面で発行した publishing API key を使います。[Publisher とキーの作成](https://docs.comfy.org/registry/publishing) · [メタデータ仕様](https://docs.comfy.org/registry/specifications)
 
 公開対象タグのクリーンなチェックアウトで以下を実行します。開発用の仮想環境に `comfy-cli==1.29.0` をインストールした構成で確認しています。
 
