@@ -1,0 +1,8 @@
+{
+  "name": "comfyui-preview-enhancer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

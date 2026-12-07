@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <title>ComfyUI output inspection benchmark</title>
+  <style>
+    #widget { width: 320px; height: 240px; object-fit: contain; }
+  </style>
+</head>
+<body>
+<script type="module">
+  import { createPreviewExtension } from '/web/preview.js'
+
+  const nextFrame = () => new Promise(requestAnimationFrame)
+  let startView
+
+  window.prepareCase = async ({ name, filename, query }) => {
+    const result = { filename, type: 'output', subfolder: '' }
+    const node = { id: 32, comfyClass: 'SaveImage', imageIndex: 0 }
+    const app = { nodeOutputs: { [node.id]: { images: [result] } } }
+    const api = { apiURL: (path) => path }
+    if (name === 'inspector') {
+      const extension = createPreviewExtension(app, api)
+      const [open] = extension.getNodeMenuItems(node)
+      if (!open) throw new Error('The extension did not provide a menu action for the fixture')
+      startView = () => {
+        open.callback()
+        return document.querySelector('dialog img')
+      }
+    } else {
+      startView = () => {
+        const params = new URLSearchParams(result)
+        const img = document.createElement('img')
+        img.id = 'widget'
+        document.body.append(img)
+        img.src = `/view?${params}${query}`
+        return img
+      }
+    }
+    await nextFrame()
+    await nextFrame()
+  }
+
+  window.runCase = async () => {
+    const start = performance.now()
+    const image = startView()
+    if (!image) throw new Error('The preview action did not create an image')
+    await image.decode()
+    const decoded = performance.now()
+    await nextFrame()
+    await nextFrame()
+    const framed = performance.now()
+    const bounds = image.getBoundingClientRect()
+    const canvas = new OffscreenCanvas(320, 240)
+    const context = canvas.getContext('2d')
+    const drawStart = performance.now()
+    context.drawImage(image, 0, 0, canvas.width, canvas.height)
+    context.getImageData(0, 0, canvas.width, canvas.height)
+    const drawEnd = performance.now()
+    return {
+      natural_size: [image.naturalWidth, image.naturalHeight],
+      css_box: [Math.round(bounds.width), Math.round(bounds.height)],
+      to_decode_ms: decoded - start,
+      to_two_raf_ms: framed - start,
+      canvas_draw_read_ms: drawEnd - drawStart
+    }
+  }
+</script>
+</body>
+</html>
