@@ -1,0 +1,36 @@
+name: Bug report / 不具合報告
+description: Report a reproducible problem with the image inspector / 画像ビューアーの不具合を報告する
+body:
+  - type: markdown
+    attributes:
+      value: English and Japanese are welcome. 日本語でも英語でも記入できます。
+  - type: textarea
+    id: reproduction
+    attributes:
+      label: Steps to reproduce / 再現手順
+      description: Include the node, the menu action, and any settings needed to reproduce the problem. 対象ノード、選んだメニュー項目、再現に必要な設定を書いてください。
+      placeholder: |
+        1. Run a workflow with Preview Image or Save Image.
+        2. Select Inspect original image from the node menu.
+        3. ...
+    validations:
+      required: true
+  - type: textarea
+    id: behavior
+    attributes:
+      label: Expected and observed behavior / 期待した結果と実際の結果
+      description: Describe what you expected and what actually happened. 期待した結果と実際に起きたことを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: environment
+    attributes:
+      label: Environment / 動作環境
+      description: Include extension version or commit, ComfyUI and frontend versions, browser and OS, and Nodes 2.0 setting if relevant. 拡張・ComfyUI・フロントエンドのバージョン、ブラウザーと OS、関係する場合は Nodes 2.0 の設定を書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Supporting material / 参考資料
+      description: Add a minimal workflow, screenshot, or relevant console/server logs if safe to share publicly. 公開できる最小ワークフロー、スクリーンショット、関連ログがあれば添付してください。

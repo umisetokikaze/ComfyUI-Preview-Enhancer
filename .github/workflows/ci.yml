@@ -1,0 +1,58 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  validate:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: '24'
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Check extension code
+        run: |
+          node --check web/extension.js
+          npm test
+      - name: Build and validate the installable archive
+        run: |
+          python scripts/build_release.py --output-dir "$RUNNER_TEMP/release"
+          python scripts/build_release.py --output-dir "$RUNNER_TEMP/rebuilt"
+          diff --recursive "$RUNNER_TEMP/release" "$RUNNER_TEMP/rebuilt"
+          cd "$RUNNER_TEMP/release"
+          sha256sum --check ./*.zip.sha256
+          unzip -t ./*.zip
+          unzip -q ./*.zip -d extracted
+          PYTHONDONTWRITEBYTECODE=1 python - <<'PY'
+          from pathlib import Path
+          from runpy import run_path
+
+          root = Path("extracted/ComfyUI-Preview-Enhancer")
+          plugin = run_path(str(root / "__init__.py"))
+          assert plugin["NODE_CLASS_MAPPINGS"] == {}
+          for entry in ("extension.js", "preview.js", "viewer.js"):
+              assert (root / plugin["WEB_DIRECTORY"] / entry).is_file()
+          PY
+      - name: Compare Manager and GitHub release contents
+        run: |
+          python -m pip install 'comfy-cli==1.29.0'
+          comfy --skip-prompt --no-enable-telemetry node validate
+          comfy --skip-prompt --no-enable-telemetry node pack
+          mkdir "$RUNNER_TEMP/registry"
+          unzip -q node.zip -d "$RUNNER_TEMP/registry"
+          diff --recursive "$RUNNER_TEMP/release/extracted/ComfyUI-Preview-Enhancer" "$RUNNER_TEMP/registry"

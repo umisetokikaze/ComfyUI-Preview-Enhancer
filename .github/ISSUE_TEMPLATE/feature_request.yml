@@ -1,0 +1,25 @@
+name: Feature request / 機能の提案
+description: Suggest an improvement to the image inspection workflow / 画像を確認する作業の改善を提案する
+body:
+  - type: markdown
+    attributes:
+      value: English and Japanese are welcome. 日本語でも英語でも記入できます。
+  - type: textarea
+    id: use-case
+    attributes:
+      label: Use case / 利用場面
+      description: What are you trying to inspect, and what makes it difficult today? どのような画像を確認したいか、現在どこで困るかを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: desired-behavior
+    attributes:
+      label: Desired behavior / 欲しい動作
+      description: Describe the behavior that would help. どのような動作があると解決するかを書いてください。
+    validations:
+      required: true
+  - type: textarea
+    id: context
+    attributes:
+      label: Examples or workarounds / 使用例や回避策
+      description: Share an example workflow or describe how you handle this today, if relevant. 関係するワークフローや現在の回避策があれば書いてください。

@@ -1,0 +1,14 @@
+.github/
+scripts/
+tests/
+benchmark/
+verification/
+.gitignore
+.comfyignore
+package.json
+CONTRIBUTING.md
+RELEASING.md
+README.md
+README.en.md
+MEASUREMENTS.md
+RESEARCH.md

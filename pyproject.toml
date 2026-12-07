@@ -1,0 +1,15 @@
+[project]
+name = "preview-enhancer"
+version = "0.1.0"
+description = "Inspect original Preview Image and Save Image outputs at device-pixel resolution in ComfyUI."
+license = { file = "LICENSE" }
+dependencies = []
+classifiers = ["Operating System :: OS Independent"]
+
+[project.urls]
+Repository = "https://github.com/umisetokikaze/ComfyUI-Preview-Enhancer"
+"Bug Tracker" = "https://github.com/umisetokikaze/ComfyUI-Preview-Enhancer/issues"
+
+[tool.comfy]
+DisplayName = "ComfyUI-Preview-Enhancer"
+PublisherId = "umisetokikaze"
