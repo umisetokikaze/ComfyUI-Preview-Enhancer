@@ -50,3 +50,5 @@ unzip -Z1 node.zip
 `node.zip` の直下には `__init__.py`、`pyproject.toml`、`web/`、`LICENSE`、`INSTALL.md`、`CHANGELOG.md` が入ります。GitHub Releases の ZIP は同じ配布ファイルを1階層のフォルダーにまとめます。CLI 1.29.0 の `validate` はソース全体を検査するので、上流の画像ハンドラーを単独で計測する `benchmark/measure.py` に S102 の警告が出ます。このベンチマークは `.comfyignore` で配布対象から外しています。
 
 公開するときに `comfy node publish` を実行し、プロンプトで Registry キーを入力します。公開後は Registry 上のバージョンを確認し、空の ComfyUI 環境で Manager の Node Pack 検索、インストール、再起動、ノードメニュー表示を確認してください。[Manager の Node Pack 操作](https://docs.comfy.org/manager/pack-management)
+
+GitHub Actions から登録する場合は、リポジトリの Actions secret `REGISTRY_ACCESS_TOKEN` に Publisher の publishing API key を設定し、GitHub Release の公開後に `gh workflow run registry.yml --ref v0.1.0` を実行します。このワークフローはタグから生成した ZIP を GitHub Release から取り寄せた ZIP と照合してから、同じ内容を Registry に送信します。ローカル CLI と Actions は、一方だけで公開できます。

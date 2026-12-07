@@ -1,0 +1,46 @@
+name: Publish to Comfy Registry
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: registry-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-24.04
+    steps:
+      - name: Require a release tag
+        run: test "$GITHUB_REF_TYPE" = tag
+      - uses: actions/checkout@fbc6f3992d24b796d5a048ff273f7fcc4a7b6c09 # v5
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5
+        with:
+          python-version: '3.12'
+      - name: Compare the package with the published GitHub Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python scripts/build_release.py --tag "$GITHUB_REF_NAME"
+          archive="ComfyUI-Preview-Enhancer-${GITHUB_REF_NAME}.zip"
+          gh release download "$GITHUB_REF_NAME" -p "$archive" --dir "$RUNNER_TEMP/published"
+          cmp "dist/$archive" "$RUNNER_TEMP/published/$archive"
+          unzip -q "dist/$archive" -d "$RUNNER_TEMP/release"
+          python -m pip install 'comfy-cli==1.29.0'
+          comfy --skip-prompt --no-enable-telemetry node pack
+          unzip -q node.zip -d "$RUNNER_TEMP/registry"
+          diff -r "$RUNNER_TEMP/release/ComfyUI-Preview-Enhancer" "$RUNNER_TEMP/registry"
+      - name: Publish the tagged node pack
+        env:
+          REGISTRY_ACCESS_TOKEN: ${{ secrets.REGISTRY_ACCESS_TOKEN }}
+        run: |
+          if [[ -z "$REGISTRY_ACCESS_TOKEN" ]]; then
+            echo 'Set the REGISTRY_ACCESS_TOKEN Actions secret for this publisher.' >&2
+            exit 1
+          fi
+          comfy --skip-prompt --no-enable-telemetry node publish --token "$REGISTRY_ACCESS_TOKEN"
